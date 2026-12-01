@@ -1,0 +1,10 @@
+# Only the published site goes into the repository; drafts and tool folders stay local.
+/*
+!/.gitignore
+!/index.html
+!/uz.html
+!/en.html
+!/site.css
+!/site.js
+!/img/
+/img/logo-light.png
