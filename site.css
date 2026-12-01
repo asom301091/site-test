@@ -534,6 +534,8 @@ h3 { font-size: clamp(1.1rem, 1.5vw, 1.3rem); line-height: 1.25; font-weight: 80
 @media (max-width: 22.49em) {
   /* the company name in quotes is one unbreakable word: it has to fit the address column */
   .contact p { font-size: .88rem; }
+  /* keeps "@poliavtomatika.uz" in one piece beside the icon */
+  .contact a[href^="mailto:"] { font-size: min(.88rem, 6vw); }
 }
 /* text that is large for the screen (enlarged default font on a phone, or a very narrow window): one column,
    icons above their text instead of beside it, words hyphenated where the language has a dictionary */
