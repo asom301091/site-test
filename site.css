@@ -24,8 +24,6 @@
   /* where the words sit on the photo itself: lighter stops, 3:1 or better even over a white pixel */
   --h1-grad-m: linear-gradient(100deg, #ff9a9e 0%, #ffc0ad 55%, #d9d0ff 100%);
   --h2-lo: #aeb6cb;
-  --num-grad: linear-gradient(100deg, #fff 0%, #ffe6e2 42%, #ff5c63 84%, #9aa5ff 122%);
-  --band: linear-gradient(180deg, rgba(27,30,44,.9), rgba(10,11,18,.88));
   --ghost: rgba(20,22,32,.55);
   --ghost-hi: rgba(60,64,82,.7);
   --ico-bg: linear-gradient(145deg, rgba(216,35,42,.34), rgba(111,123,255,.18));
@@ -34,7 +32,7 @@
   --r: 20px;
   --hdr: 72px;
   --ease: cubic-bezier(.2,.7,.2,1);
-  --font: "Manrope", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font: "Geologica", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, "Liberation Mono", monospace;
 }
 /* light theme: set by the header switch (dark is the default), remembered in localStorage */
@@ -57,8 +55,6 @@
   --h1-grad: linear-gradient(100deg, #d8232a 0%, #e0503c 55%, #6b5ce0 100%);
   --h1-grad-m: var(--h1-grad);
   --h2-lo: #4a5168;
-  --num-grad: linear-gradient(100deg, #10131c 0%, #40161c 42%, #d8232a 84%, #5b67e0 122%);
-  --band: linear-gradient(180deg, #fff, #f0f1f7);
   --ghost: rgba(255,255,255,.72);
   --ghost-hi: #fff;
   --ico-bg: linear-gradient(145deg, #d8232a, #7a6ae6);
@@ -115,12 +111,26 @@ h1, h2, h3, p { margin: 0; }
 .js .hdr:not(.scrolled):not(.open)::before { opacity: 0; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .hdr::before { background: rgba(var(--panel),.95); } }
 .hdr .wrap { position: relative; height: 100%; display: flex; align-items: center; gap: 20px; }
-/* the wordmark is capped by the viewport width and may shrink: the header buttons never leave the row */
-.brand { display: inline-flex; align-items: center; gap: 12px; flex: 0 1 auto; min-width: 0; color: var(--head); text-decoration: none; font-weight: 800; font-size: min(.98rem, 3.9vw); letter-spacing: .1em; }
-.brand .logo { flex: none; }
+/* the wordmark is capped by the viewport width and may shrink: the header buttons never leave the row.
+   The mark is placed absolutely in both states (--lh is its height, 1.353 its width / height), so the change on
+   scroll is only left / transform / opacity / padding / letter-spacing and every part of it is transitioned */
+.brand { --lh: 48px; --t: .7s var(--ease); position: relative; isolation: isolate; display: inline-flex; align-items: center; flex: 0 1 auto; min-width: 0; min-height: var(--lh); padding-left: calc(var(--lh) * 1.353 + 13px); color: var(--head); text-decoration: none; font-weight: 800; font-size: min(1.3rem, 3.7vw); letter-spacing: .08em; transition: padding var(--t), letter-spacing var(--t); }
+.brand b { font-weight: inherit; color: #ff3b42; }
+[data-theme="light"] .brand b { color: var(--red-hi); }
 .brand span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.brand .logo { height: 42px; width: auto; aspect-ratio: 383 / 283; transition: transform .35s var(--ease); }
-.hdr.scrolled .brand .logo { transform: scale(.88); }
+.brand .logo { position: absolute; z-index: -1; left: 0; top: 50%; height: var(--lh); width: auto; aspect-ratio: 383 / 283; transform: translate(0,-50%); filter: drop-shadow(0 0 10px rgba(254,0,0,.55)); transition: left var(--t), transform var(--t), opacity var(--t), filter var(--t); }
+/* a red beam crosses the name every few seconds */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .brand span { background: linear-gradient(100deg, var(--head) 0 40%, #ff3b42 50%, var(--head) 60% 100%) 100% 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: scan 4.5s ease-in-out infinite; }
+  .brand b { -webkit-text-fill-color: currentColor; }
+}
+@keyframes scan { 0%, 55% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+/* scrolled page: the mark glides behind the name and fades into a backdrop. Not in the narrowest windows,
+   where the name is hidden and the mark is all there is */
+@media (min-width: 305px) {
+  .hdr.scrolled .brand { padding: 0 7px 0 10px; letter-spacing: .2em; }
+  .hdr.scrolled .brand .logo { left: 50%; transform: translate(-50%,-50%) scale(1.3); opacity: .38; filter: drop-shadow(0 0 0 rgba(254,0,0,0)); }
+}
 .nav { display: flex; align-items: center; gap: 2px; margin-left: auto; min-width: 0; overflow-x: auto; white-space: nowrap; }
 /* only the no-JS link row hides its scrollbar; the JS dropdown keeps one when it has to scroll */
 html:not(.js) .nav { scrollbar-width: none; }
@@ -130,8 +140,9 @@ html:not(.js) .nav::-webkit-scrollbar { display: none; }
 .nav a.is-active { color: var(--head); background-color: rgba(216,35,42,.2); box-shadow: inset 0 0 0 1px rgba(255,92,99,.6), 0 0 22px -6px rgba(216,35,42,.9); }
 /* language links: plain links to the other language pages (index.html, uz.html, en.html), the current one marked */
 .langs { flex: none; display: flex; gap: 2px; margin-left: 8px; padding-left: 10px; border-left: 1px solid var(--line-2); }
-.nav .langs a { padding-inline: 8px; font-size: .8rem; letter-spacing: .06em; }
-.nav .langs a[aria-current] { color: var(--head); font-weight: 800; }
+.nav .langs a { padding-inline: 8px; border-radius: 10px; font-size: .8rem; letter-spacing: .06em; }
+/* the current language is a solid inverted chip: unlike the red outline of the active section, it cannot be read as "hovered" */
+.nav .langs a[aria-current], .nav .langs a[aria-current]:hover { color: var(--bg); background-color: var(--head); font-weight: 800; }
 .burger, .theme-btn { display: none; position: relative; flex: none; width: 44px; height: 44px; padding: 0; align-items: center; justify-content: center; border: 1px solid var(--line-2); border-radius: 14px; background: rgba(var(--w),.07); color: var(--head); cursor: pointer; transition: background-color .25s; }
 .burger:hover, .theme-btn:hover { background-color: rgba(var(--w),.14); }
 /* the switch needs the script: shown with it only; it sits after the menu on desktop, before the burger below it */
@@ -154,6 +165,12 @@ html:not(.js) .nav::-webkit-scrollbar { display: none; }
   .nav a { padding-inline: 9px; font-size: .86rem; }
   .nav .langs a { padding-inline: 6px; }
   .langs { margin-left: 4px; padding-left: 6px; }
+  .hdr .wrap { gap: 12px; }
+  /* the name grows with the window and meets the size of the next range at its end */
+  .brand { --lh: 42px; font-size: calc(.9rem + (100vw - 68.75rem) * .027); }
+}
+@media (min-width: 80em) {
+  .brand { font-size: clamp(1.2rem, calc(1.2rem + (100vw - 80rem) * .03), 1.5rem); }
 }
 @media (max-width: 68.74em) {
   .hdr .wrap { gap: 10px; }
@@ -178,13 +195,11 @@ html:not(.js) .nav::-webkit-scrollbar { display: none; }
   html:not(.js) .brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 @media (max-width: 26.25em) {
-  .brand { gap: 9px; letter-spacing: .08em; }
-  .brand .logo { height: 36px; }
+  .brand { --lh: 36px; }
 }
 /* the narrowest phones: the brand shrinks so that both header buttons fit */
 @media (max-width: 22.49em) {
-  .brand { gap: 7px; letter-spacing: .04em; }
-  .brand .logo { height: 32px; }
+  .brand { --lh: 32px; letter-spacing: .04em; }
 }
 
 /* ---------- hero ---------- */
@@ -195,12 +210,9 @@ html:not(.js) .nav::-webkit-scrollbar { display: none; }
   -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 58%, transparent 100%); }
 .hero-par { position: absolute; inset: 0; will-change: transform; }
-/* scale from the bottom edge: crops the white strip along the top of the photo */
-.hero-img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 50%; transform-origin: 60% 100%; transform: scale(1.1); animation: kenburns 26s ease-in-out infinite alternate; }
+/* the sharp subject (the valve) is the right half of the photo: the crop and the zoom are anchored to that edge */
+.hero-img { width: 100%; height: 100%; object-fit: cover; object-position: 100% 50%; transform-origin: 100% 50%; transform: scale(1.1); animation: kenburns 26s ease-in-out infinite alternate; }
 @keyframes kenburns { from { transform: scale(1.1); } to { transform: scale(1.22); } }
-/* desktop: the photo layer is widened to the right, which moves the device out from under the dense
-   left part of the scrim (to about 56-97% of the width) */
-@media (min-width: 68.75em) { .hero-par { right: -28%; } }
 /* looping layers rest while their block is off screen */
 .hero.idle .hero-img, .hero.idle .hero-frame::after, .logos-box.idle .logo-row { animation-play-state: paused; }
 /* desktop scrim: stays at .82 or more up to 64% of the width; the h1 box (side margin + 11em) ends at 69% at most */
@@ -235,9 +247,9 @@ html:not(.js) .hero-inner, html:not(.js) .tl-fill { opacity: 1 !important; trans
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 
 /* display sizes: the rem minimum is capped by the viewport width, so the longest word still fits a phone with enlarged text */
-h1 { max-width: 11em; margin-bottom: 24px; font-size: clamp(min(2.15rem, 10.5vw), min(6vw, 9.5vh), 4.75rem); line-height: 1.04; font-weight: 800; letter-spacing: -.035em; color: var(--head); text-wrap: balance; text-shadow: 0 1px 2px rgba(var(--k),.6), 0 0 26px rgba(var(--k),.8); }
+h1 { max-width: 11em; margin-bottom: 24px; font-size: clamp(min(2.15rem, 10.5vw), min(6vw, 9.5vh), 4.75rem); line-height: 1.04; font-weight: 800; letter-spacing: -.04em; color: var(--head); text-wrap: balance; text-shadow: 0 1px 2px rgba(var(--k),.6), 0 0 26px rgba(var(--k),.8); }
 h1 span { color: var(--red-hi); }
-h2 { padding-bottom: .16em; margin-bottom: -.16em; font-size: clamp(min(1.8rem, 8.5vw), 4.2vw, 3.1rem); line-height: 1.1; font-weight: 800; letter-spacing: -.03em; color: var(--head); text-wrap: balance; }
+h2 { padding-bottom: .16em; margin-bottom: -.16em; font-size: clamp(min(1.8rem, 8.5vw), 4.2vw, 3.1rem); line-height: 1.1; font-weight: 800; letter-spacing: -.04em; color: var(--head); text-wrap: balance; }
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
   /* a text-shadow would paint over the clipped gradient */
   h1 span { background: var(--h1-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; text-shadow: none; }
@@ -338,29 +350,10 @@ main { overflow-x: hidden; overflow-x: clip; }
 /* a block addressed by the URL (#fire, #security) is never hidden, so it lands exactly under the header */
 .js .rv.in, .js .rv:target { opacity: 1; transform: none; }
 
-/* ---------- about + stats ---------- */
+/* ---------- about ---------- */
 .about-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(24px, 4vw, 64px); align-items: start; }
 .about-grid .sec-head { margin-bottom: 0; }
 .about-text .lead:first-child { font-size: clamp(1.1rem, 1.55vw, 1.3rem); line-height: 1.55; color: var(--ink); }
-/* one wide band: glowing top line, oversized gradient numerals, hairlines between the cells */
-.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: clamp(40px, 6vw, 80px); border-radius: 26px;
-  background:
-    linear-gradient(90deg, transparent, var(--red) 28%, #ff9a9e 50%, var(--red) 72%, transparent) 50% 0 / 84% 2px no-repeat,
-    radial-gradient(52% 130px at 50% 0, rgba(216,35,42,.36), transparent 100%),
-    var(--band);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 40px 90px -40px var(--shadow), 0 0 90px -30px rgba(216,35,42,.5); }
-.stat { position: relative; min-width: 0; padding: clamp(24px, 3.4vw, 46px) clamp(16px, 2.6vw, 36px); box-shadow: -1px 0 0 var(--line), 0 -1px 0 var(--line); background: radial-gradient(70% 60% at 28% 36%, rgba(216,35,42,.15), transparent 72%); }
-.stat b { position: relative; display: block; width: fit-content; margin-bottom: 14px; font-size: clamp(min(3rem, 12.5vw), 6.4vw, 5.5rem); line-height: 1; font-weight: 800; letter-spacing: -.045em; color: var(--head); font-variant-numeric: tabular-nums; }
-/* count-up twin: aria-hidden, digits drawn by CSS from data-v, laid over the real (always final) text */
-.tick { display: none; }
-.js .tick { display: block; position: absolute; left: 0; top: 0; white-space: nowrap; color: var(--head); -webkit-text-fill-color: var(--head); }
-.tick::before { content: attr(data-v); }
-.js .stat b.counting { color: transparent; -webkit-text-fill-color: transparent; }
-@supports ((-webkit-background-clip: text) or (background-clip: text)) {
-  .stat b, .js .tick { background: var(--num-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-  .js .stat b.counting { background: none; }
-}
-.stat .lbl { display: block; font-size: .95rem; line-height: 1.45; color: var(--text); -webkit-hyphens: auto; hyphens: auto; overflow-wrap: anywhere; }
 
 /* ---------- timeline ---------- */
 .tl-wrap { position: relative; }
@@ -415,20 +408,18 @@ main { overflow-x: hidden; overflow-x: clip; }
   .js .rv.in .media.light.lowres::before { opacity: .66; }
 }
 
-.cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; counter-reset: n; }
-.card { display: flex; flex-direction: column; counter-increment: n; }
+.cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.card { display: flex; flex-direction: column; }
 .card .media { aspect-ratio: 16 / 11; -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 100%); mask-image: linear-gradient(to bottom, #000 58%, transparent 100%); }
 .card .media.lowres { -webkit-mask-image: linear-gradient(to bottom, #000 76%, transparent 100%); mask-image: linear-gradient(to bottom, #000 76%, transparent 100%); }
 /* 328px is the file's own width: the inset is never enlarged */
 .card .media .inset { left: 50%; top: 12%; width: min(100% - 32px, 328px); transform: translateX(-50%); }
 .card p { padding: 6px 22px 26px; font-weight: 600; font-size: .98rem; line-height: 1.5; color: var(--ink); -webkit-hyphens: auto; hyphens: auto; }
-/* decorative ordinals, empty alternative text where supported */
-.card p::before, .srv p::before { content: "0" counter(n); content: "0" counter(n) / ""; display: block; margin-bottom: 10px; font: 600 .74rem/1 var(--mono); letter-spacing: .14em; color: var(--red-soft); }
 
 /* ---------- services: wide photo panels, caption on a dark gradient ---------- */
-.srvs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; counter-reset: n; }
+.srvs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 /* at most 610 x 260: the 714 / 800px sources are shown below their natural size */
-.srv { --w: 255,255,255; --red-soft: #ff8389; position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: clamp(220px, 20vw, 260px); border: 1px solid transparent; border-radius: var(--r); background: #0e111a; box-shadow: 0 30px 60px -36px var(--shadow); counter-increment: n; }
+.srv { --w: 255,255,255; --red-soft: #ff8389; position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: clamp(220px, 20vw, 260px); border: 1px solid transparent; border-radius: var(--r); background: #0e111a; box-shadow: 0 30px 60px -36px var(--shadow); }
 .srv .media { position: absolute; inset: 0; z-index: -1; }
 .srv .media::after { background: linear-gradient(180deg, rgba(8,9,14,.08) 0%, rgba(8,9,14,.32) 38%, rgba(8,9,14,.86) 76%, rgba(8,9,14,.94) 100%); }
 .srv p { position: relative; max-width: 27ch; padding: clamp(18px, 2.4vw, 30px); font-weight: 800; font-size: clamp(min(1.1rem, 7vw), 1.75vw, 1.45rem); line-height: 1.25; letter-spacing: -.015em; color: #fff; }
@@ -519,7 +510,6 @@ h3 { font-size: clamp(1.1rem, 1.5vw, 1.3rem); line-height: 1.25; font-weight: 80
 }
 @media (max-width: 56.24em) {
   .about-grid { grid-template-columns: minmax(0, 1fr); }
-  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dirs { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 47.49em) {
@@ -552,7 +542,6 @@ h3 { font-size: clamp(1.1rem, 1.5vw, 1.3rem); line-height: 1.25; font-weight: 80
   .card p { padding: 6px 16px 20px; }
   .srv p { padding: 16px; }
   .ftr-brand { flex-direction: column; align-items: flex-start; }
-  .stats { grid-template-columns: minmax(0, 1fr); }
   .dir-head { flex-direction: column; align-items: flex-start; }
   .contact { grid-template-columns: minmax(0, 1fr); }
   .contact .ico { grid-row: auto; margin-bottom: 12px; }

@@ -77,58 +77,27 @@
       one('.brand').focus({ preventScroll: true });
     });
 
-    /* ----- stats count-up -----
-       The real "50+" text node is never touched. While counting, an aria-hidden twin whose digits are
-       drawn by CSS from data-v (no text node) covers it; the twin is removed when the count ends. */
-    function countUp(band) {
-      var nums = [], t0 = null, dur = 1700;
-      all('b', band).forEach(function (b) {
-        var m = /^(\d+)(\D*)$/.exec(b.textContent.trim());
-        if (!m) return;
-        var twin = document.createElement('span');
-        twin.className = 'tick';
-        twin.setAttribute('aria-hidden', 'true');
-        twin.setAttribute('data-v', '0' + m[2]);
-        b.appendChild(twin);
-        b.classList.add('counting');
-        nums.push({ b: b, twin: twin, to: parseInt(m[1], 10), suf: m[2] });
-      });
-      var step = safe(function (ts) {
-        if (t0 === null) t0 = ts;
-        var p = Math.min((ts - t0) / dur, 1), e = 1 - Math.pow(1 - p, 3);
-        if (p < 1) {
-          nums.forEach(function (n) { n.twin.setAttribute('data-v', Math.round(n.to * e) + n.suf); });
-          requestAnimationFrame(step);
-        } else {
-          nums.forEach(function (n) { n.b.removeChild(n.twin); n.b.classList.remove('counting'); });
-        }
-      });
-      if (nums.length) requestAnimationFrame(step);
-    }
-
     /* ----- scroll reveal with stagger ----- */
     all('.stagger').forEach(function (group) {
       all('.rv', group).forEach(function (el, i) { el.style.setProperty('--d', (i * 90) + 'ms'); });
     });
-    var reveals = all('.rv'), band = one('.stats'), revealer = null;
-    /* live: the block is on screen right now, so the stats may count up */
-    function show(el, live) {
+    var reveals = all('.rv'), revealer = null;
+    function show(el) {
       if (el.classList.contains('in')) return;
       el.classList.add('in');
       if (revealer) revealer.unobserve(el);
-      if (live && el === band && !reduce.matches) countUp(el);
     }
     if (hasIO && !reduce.matches) {
       revealer = new IntersectionObserver(safe(function (entries) {
         entries.forEach(function (en) {
-          if (en.isIntersecting) show(en.target, true);
+          if (en.isIntersecting) show(en.target);
           /* already above the viewport (page opened or jumped below it): show without waiting */
-          else if (en.boundingClientRect.bottom < 0) show(en.target, false);
+          else if (en.boundingClientRect.bottom < 0) show(en.target);
         });
       }), { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
       reveals.forEach(function (el) { revealer.observe(el); });
     } else {
-      reveals.forEach(function (el) { show(el, false); });
+      reveals.forEach(function (el) { show(el); });
     }
 
     /* ----- active section in nav ----- */
@@ -217,8 +186,8 @@
       });
       fill.style.transform = 'scaleY(' + p.toFixed(4) + ')';
       items.forEach(function (li, i) { li.classList.toggle('lit', tops[i] + 34 <= p * r.height); });
-      late.forEach(function (el) { show(el, false); });
-      onScreen.forEach(function (el) { show(el, true); });
+      late.forEach(function (el) { show(el); });
+      onScreen.forEach(function (el) { show(el); });
     });
     function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }
     window.addEventListener('scroll', onScroll, { passive: true });
