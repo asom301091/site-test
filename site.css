@@ -438,6 +438,7 @@ main { overflow-x: hidden; overflow-x: clip; }
 .ico { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border: 1px solid rgba(var(--w),.16); border-radius: 14px; background: var(--ico-bg); color: #fff; box-shadow: 0 10px 24px -10px rgba(216,35,42,.7), inset 0 1px 0 rgba(255,255,255,.18); }
 .ico svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 h3 { font-size: clamp(1.1rem, 1.5vw, 1.3rem); line-height: 1.25; font-weight: 800; letter-spacing: -.01em; color: var(--head); }
+.dir-lead { margin-bottom: .8em; font-size: .97rem; line-height: 1.55; font-weight: 600; color: var(--head); }
 .dir ul { list-style: none; margin: 0; padding: 0; }
 .dir li { position: relative; margin-bottom: .8em; padding-left: 26px; font-size: .97rem; line-height: 1.55; }
 .dir li:last-child { margin-bottom: 0; }
